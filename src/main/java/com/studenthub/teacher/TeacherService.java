@@ -1,7 +1,9 @@
 package com.studenthub.teacher;
 
+import com.studenthub.course.CourseRepository;
 import com.studenthub.teacher.dto.CreateTeacherRequest;
 import com.studenthub.teacher.dto.TeacherResponse;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -13,6 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TeacherService {
     private final TeacherRepository teacherRepository;
+    private  final CourseRepository courseRepository;
 
     public List<TeacherResponse> getAllTeachers(){
         return teacherRepository.findAll().stream().map(this::teacherResponseMapper).toList();
@@ -26,7 +29,7 @@ public class TeacherService {
     public TeacherResponse createTeacher(CreateTeacherRequest request){
 
         if(teacherRepository.existsByEmail(request.getEmail())){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Teacher with this email is exists" + request.getEmail());
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Teacher with this email is exists: " + request.getEmail());
         }
 
         Teacher teacher = new Teacher();
@@ -41,13 +44,23 @@ public class TeacherService {
         return teacherResponseMapper(teacher);
     }
 
-    public void deleteTeacher(Long id){
+    @Transactional
+    public void deleteTeacher(Long id) {
+        Teacher teacher = teacherRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Teacher with this id doesn't exist: " + id
+                ));
 
-        Teacher teacher = teacherRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Teacher with this id doesn't exist" + id));
+        if (courseRepository.existsByTeacherId(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Teacher with this id has courses: " + id
+            );
+        }
+
         teacherRepository.delete(teacher);
-
     }
-
     private TeacherResponse teacherResponseMapper(Teacher teacher){
         return new TeacherResponse(teacher.getName(), teacher.getSurname(), teacher.getId(),  teacher.getTitle(), teacher.getEmail(), teacher.getDepartment());
     }
