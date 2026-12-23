@@ -44,6 +44,10 @@ public class TeacherService {
         return teacherResponseMapper(teacher);
     }
 
+
+    // must be fixed:
+    // if teacher doesn't exist - don't have courses - 409  (must be 403)
+    // if deleted - 204 - ok
     @Transactional
     public void deleteTeacher(Long id) {
         Teacher teacher = teacherRepository.findById(id)
@@ -61,6 +65,7 @@ public class TeacherService {
 
         teacherRepository.delete(teacher);
     }
+
     private TeacherResponse teacherResponseMapper(Teacher teacher){
         return new TeacherResponse(teacher.getName(), teacher.getSurname(), teacher.getId(),  teacher.getTitle(), teacher.getEmail(), teacher.getDepartment());
     }
