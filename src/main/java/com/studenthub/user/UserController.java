@@ -1,6 +1,5 @@
 package com.studenthub.user;
 
-import com.studenthub.user.dto.CreateUserRequest;
 import com.studenthub.user.dto.UpdateUserRequest;
 import com.studenthub.user.dto.UserResponse;
 import jakarta.validation.Valid;
@@ -25,6 +24,7 @@ public class UserController {
     public UserResponse getUserById(@PathVariable Long id){
         return userService.getUserById(id);
     }
+
     @DeleteMapping("/{id}")
     public void deleteUserById(@PathVariable Long id){
         userService.deleteUser(id);

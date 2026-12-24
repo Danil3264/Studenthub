@@ -37,7 +37,7 @@ public class CourseController {
         return courseService.updateCourse(id, updateCourseRequest);
     }
 
-    @DeleteMapping("/delete/{id}")
+    @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteCourse(@PathVariable Long id){
         courseService.deleteCourse(id);
